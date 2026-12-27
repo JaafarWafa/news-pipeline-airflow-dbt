@@ -1,0 +1,23 @@
+name: news
+version: "1.0.0"
+profile: news
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+models:
+  news:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  news:
+    +schema: staging
+
+flags:
+  send_anonymous_usage_stats: false

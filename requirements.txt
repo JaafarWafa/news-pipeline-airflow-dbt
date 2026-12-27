@@ -1,0 +1,9 @@
+# Everything the pipeline steps need. Airflow is installed apart from these (see Dockerfile).
+pyspark==4.3.0
+dbt-core==1.12.8
+dbt-duckdb==1.12.0
+duckdb==2.0.1
+feedparser==6.0.14
+streamlit==1.69.0
+pandas==2.3.3
+plotly==7.3.0

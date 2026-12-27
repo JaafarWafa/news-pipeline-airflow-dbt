@@ -1,0 +1,72 @@
+version: 2
+
+models:
+  - name: fct_articles
+    description: One row per unique article.
+    columns:
+      - name: content_hash
+        data_tests: [not_null, unique]
+      - name: source
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('feeds')
+                field: source
+
+  - name: dim_sources
+    description: One row per feed, to spot the ones that stopped sending articles.
+    columns:
+      - name: source
+        data_tests: [not_null, unique]
+
+  - name: fct_category_daily
+    description: Number of articles per category and publication day.
+    columns:
+      - name: article_count
+        data_tests: [not_null]
+
+  - name: fct_term_daily
+    description: Number of articles that mention each word, per publication day.
+    columns:
+      - name: term
+        data_tests: [not_null]
+
+  - name: fct_trending_terms
+    description: Words whose share of the news grew compared with the 7 days before.
+    columns:
+      - name: lift
+        description: Share of today's articles divided by the share over the 7 days before. 3 means three times more present than usual.
+        data_tests: [not_null]
+
+unit_tests:
+  - name: article_seen_on_two_days_is_kept_once
+    model: fct_articles
+    overrides:
+      macros:
+        is_incremental: false
+    given:
+      - input: ref('stg_articles')
+        rows:
+          - {content_hash: a, source: BBC_World, collected_at: "2026-12-01 18:00:00", collected_date: "2026-12-01"}
+          - {content_hash: a, source: BBC_World, collected_at: "2026-12-02 18:00:00", collected_date: "2026-12-02"}
+          - {content_hash: b, source: BBC_World, collected_at: "2026-12-02 18:00:00", collected_date: "2026-12-02"}
+    expect:
+      rows:
+        - {content_hash: a, collected_date: "2026-12-01"}
+        - {content_hash: b, collected_date: "2026-12-02"}
+
+  - name: lift_compares_today_with_the_week_before
+    model: fct_trending_terms
+    given:
+      - input: ref('fct_term_daily')
+        rows:
+          # "eclipse": 1 of 99 articles before, 10 of 50 today
+          - {published_date: "2026-12-01", term: eclipse, article_count: 1, source_count: 1, total_articles: 99}
+          - {published_date: "2026-12-02", term: eclipse, article_count: 10, source_count: 4, total_articles: 50}
+          # one source only: not a trend
+          - {published_date: "2026-12-02", term: crossword, article_count: 5, source_count: 1, total_articles: 50}
+    expect:
+      rows:
+        # today 10/50 = 0.2, before (1+1)/(99+1) = 0.02
+        - {published_date: "2026-12-02", term: eclipse, article_count: 10, lift: 10.0}

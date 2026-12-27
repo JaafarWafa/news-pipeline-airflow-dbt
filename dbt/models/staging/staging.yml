@@ -1,0 +1,32 @@
+version: 2
+
+sources:
+  - name: clean
+    description: Parquet files written by the Spark step, one folder per day.
+    tables:
+      - name: articles
+        config:
+          external_location: "read_parquet('{{ env_var('NEWS_DATA_DIR', '../data') }}/clean/*/*.parquet', hive_partitioning = true)"
+
+models:
+  - name: stg_articles
+    description: One row per article and per day it was seen in a feed.
+    columns:
+      - name: content_hash
+        data_tests: [not_null]
+      - name: title
+        data_tests: [not_null]
+      - name: published_at
+        data_tests: [not_null]
+
+seeds:
+  - name: feeds
+    description: The RSS feeds. The collection step reads this same file.
+    columns:
+      - name: source
+        data_tests: [not_null, unique]
+      - name: category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [world, business, technology, science, politics, sports]

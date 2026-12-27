@@ -1,0 +1,27 @@
+# Local use only: Airflow runs in one container, with no login.
+services:
+  airflow:
+    build: .
+    image: news-pipeline
+    command: standalone
+    environment:
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"
+      # Set this to run on sample feeds instead of the internet.
+      NEWS_FEEDS_DIR: ${NEWS_FEEDS_DIR:-}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - news-data:/opt/news/data
+
+  dashboard:
+    image: news-pipeline
+    depends_on: [airflow]
+    entrypoint: ["/opt/news-venv/bin/streamlit", "run", "/opt/news/dashboard/app.py"]
+    command: ["--server.address=0.0.0.0", "--server.headless=true", "--browser.gatherUsageStats=false"]
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - news-data:/opt/news/data
+
+volumes:
+  news-data:
