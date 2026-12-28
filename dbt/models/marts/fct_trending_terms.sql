@@ -2,9 +2,10 @@
 with candidates as (
 
     -- At least 3 articles from 2 sources, so one feed cannot create a trend.
+    -- A day that has just begun has too few articles for shares to mean much.
     select *
     from {{ ref('fct_term_daily') }}
-    where article_count >= 3 and source_count >= 2
+    where article_count >= 3 and source_count >= 2 and total_articles >= 50
 
 ),
 

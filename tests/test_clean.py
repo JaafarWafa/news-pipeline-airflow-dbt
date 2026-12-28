@@ -49,6 +49,10 @@ def test_tokens_keep_accents_and_drop_html_numbers_and_stopwords(spark):
     assert row.tokens == ["économie", "budget", "genève"]
 
 
+def test_numbers_in_letters_are_not_trend_words(spark):
+    assert clean_one(spark, title="Two storms hit trois villes").tokens == ["storms", "hit", "villes"]
+
+
 def test_duplicate_hash_is_removed(spark):
     article = {"content_hash": "a", "title": "Title", "collected_at": "2026-12-27T18:00:00+00:00"}
     assert clean(spark.createDataFrame([article, article], RAW_SCHEMA)).count() == 1

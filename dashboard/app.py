@@ -38,7 +38,10 @@ trending, terms = load("fct_trending_terms"), load("fct_term_daily")
 categories, sources = load("fct_category_daily"), load("dim_sources")
 
 days = sorted(pd.to_datetime(categories["published_date"]).dt.date.unique(), reverse=True)
-day = st.selectbox("Day", days[:30], width=200)
+daily_totals = categories.groupby(pd.to_datetime(categories["published_date"]).dt.date)["article_count"].sum()
+# Open on the latest day with enough articles, not on one that has just begun.
+default_day = next((i for i, d in enumerate(days[:30]) if daily_totals[d] >= 50), 0)
+day = st.selectbox("Day", days[:30], index=default_day, width=200)
 
 
 def on_day(frame: pd.DataFrame) -> pd.DataFrame:
@@ -56,7 +59,7 @@ trend_column, category_column = st.columns([3, 2], gap="large")
 with trend_column:
     st.subheader("Words rising the most")
     if top.empty:
-        st.write("No comparison is possible yet. Trends need at least one earlier day of articles.")
+        st.write("Not enough articles to compare. Trends need at least 50 articles that day and some from the 7 days before.")
     else:
         figure = px.bar(
             top.sort_values("lift"), x="lift", y="term", orientation="h", text_auto=".1f",

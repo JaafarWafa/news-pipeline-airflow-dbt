@@ -26,11 +26,13 @@ RAW_SCHEMA = StructType(
 )  # fmt: skip
 
 # Pieces left when "don't" or "aujourd'hui" lose their apostrophe,
-# and words that describe the feed rather than the news.
+# words that describe the feed rather than the news, and numbers in letters.
 EXTRA_STOPWORDS = [
     "don", "doesn", "didn", "isn", "aren", "wasn", "won", "aujourd", "hui",
     "says", "said", "new", "news", "live", "video", "read", "more", "continue", "reading",
     "les", "des", "une", "est", "sont", "plus", "après", "avant", "selon", "comme", "cette",
+    "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    "deux", "trois", "quatre", "cinq", "sept", "huit", "neuf", "dix",
 ]  # fmt: skip
 
 

@@ -66,6 +66,8 @@ unit_tests:
           - {published_date: "2026-12-02", term: eclipse, article_count: 10, source_count: 4, total_articles: 50}
           # one source only: not a trend
           - {published_date: "2026-12-02", term: crossword, article_count: 5, source_count: 1, total_articles: 50}
+          # a day with only 10 articles: too early to compare
+          - {published_date: "2026-12-03", term: eclipse, article_count: 5, source_count: 3, total_articles: 10}
     expect:
       rows:
         # today 10/50 = 0.2, before (1+1)/(99+1) = 0.02
