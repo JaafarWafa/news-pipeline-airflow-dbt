@@ -53,6 +53,11 @@ def test_numbers_in_letters_are_not_trend_words(spark):
     assert clean_one(spark, title="Two storms hit trois villes").tokens == ["storms", "hit", "villes"]
 
 
+def test_days_and_months_are_not_trend_words(spark):
+    row = clean_one(spark, title="Concert on Sunday 27 December", summary="Un concert samedi 26 décembre")
+    assert row.tokens == ["concert", "concert"]
+
+
 def test_duplicate_hash_is_removed(spark):
     article = {"content_hash": "a", "title": "Title", "collected_at": "2026-12-27T18:00:00+00:00"}
     assert clean(spark.createDataFrame([article, article], RAW_SCHEMA)).count() == 1

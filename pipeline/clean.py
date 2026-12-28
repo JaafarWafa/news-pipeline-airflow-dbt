@@ -35,6 +35,18 @@ EXTRA_STOPWORDS = [
     "deux", "trois", "quatre", "cinq", "sept", "huit", "neuf", "dix",
 ]  # fmt: skip
 
+# Days and months follow the calendar, not the news. "march" and "mars" stay,
+# because they are also a protest and a planet.
+CALENDAR_STOPWORDS = [
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+    "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche",
+    "january", "february", "april", "may", "june", "july", "august",
+    "september", "october", "november", "december",
+    "janvier", "février", "avril", "mai", "juin", "juillet", "août",
+    "septembre", "octobre", "novembre", "décembre",
+    "today", "yesterday", "tomorrow", "tonight", "hier", "demain",
+]  # fmt: skip
+
 
 def get_spark() -> SparkSession:
     return (
@@ -80,7 +92,10 @@ def clean(raw: DataFrame) -> DataFrame:
     df = df.withColumn("text_clean", F.trim(text)).withColumn("words", F.split("text_clean", " "))
 
     stopwords = (
-        StopWordsRemover.loadDefaultStopWords("english") + StopWordsRemover.loadDefaultStopWords("french") + EXTRA_STOPWORDS
+        StopWordsRemover.loadDefaultStopWords("english")
+        + StopWordsRemover.loadDefaultStopWords("french")
+        + EXTRA_STOPWORDS
+        + CALENDAR_STOPWORDS
     )
     remover = StopWordsRemover(inputCol="words", outputCol="kept", stopWords=stopwords)
     df = remover.transform(df).withColumn(
